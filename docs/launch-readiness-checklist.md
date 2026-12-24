@@ -55,8 +55,8 @@
 - [x] Secrets are server-only; no card details, passwords or OTPs are collected.
 - [x] Admin APIs use role claims and session-cookie verification.
 - [x] Audit records for content, leads and services.
-- [ ] Dependency audit and remediation of reported npm vulnerabilities.
-- [ ] Automated unit/integration tests and end-to-end browser tests.
+- [x] Dependency audit: npm audit reports zero vulnerabilities after patched dependency updates.
+- [ ] Automated unit/integration tests and full end-to-end browser tests (build and lint checks pass; provider workflows still need integration tests).
 - [ ] Backup/restore drill, incident response, data export/deletion and retention schedule.
 - [ ] Independent security review before live applicant data or payments.
 
