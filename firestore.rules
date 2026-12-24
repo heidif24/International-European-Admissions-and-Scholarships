@@ -10,6 +10,7 @@ service cloud.firestore {
    allow update:if owns(uid)&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','phone','country','studyLevel','destination','updatedAt']);
    allow delete:if isAdmin();
   }
+  match /applicantFiles/{id}{allow read:if isAdmin()||(signedIn()&&resource.data.applicantId==request.auth.uid);allow write:if false;}
   match /cases/{id}{allow read:if isAdmin()||(signedIn()&&resource.data.applicantId==request.auth.uid);allow write:if isAdmin();}
   match /content/{id}{allow read:if resource.data.status=='published'||isAdmin();allow write:if isAdmin();}
   match /articles/{id}{allow read:if resource.data.status=='published'||isAdmin();allow write:if isAdmin();}
