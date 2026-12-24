@@ -1,0 +1,29 @@
+import { adminDb } from "@/lib/firebase/admin";
+import { FieldValue,Timestamp } from "firebase-admin/firestore";
+const items=[
+["Morning","Facebook / LinkedIn","A scholarship is more than a headline","Before applying for a scholarship in Europe, check five things on the official provider page: eligible nationalities, degree level, what the award covers, the application route and the deadline for your intended intake. A scholarship announcement is only useful when the details match your circumstances. Save the official link and the date you checked it. What do you look for first?","Evergreen checklist; no live award or deadline is asserted.","/insights/understanding-european-scholarships"],
+["Afternoon","Facebook / Instagram","Tuition is not the whole study budget","Planning to study in Europe? Your budget should go beyond tuition. Remember accommodation deposits, food, local transport, insurance, study materials, travel and the first weeks after arrival. Check current proof-of-funds rules separately on the official immigration website. A realistic budget is part of a good study decision.","General budgeting guidance; country-specific amounts require current verification.","/insights/planning-the-cost-of-studying-in-europe"],
+["Evening","Instagram / Facebook","Which European study destination fits your plan?","Choosing a country only because it is trending can lead to expensive surprises. Compare the programme, language, tuition, housing, living costs, work conditions and official residence rules. The right destination is the one that fits your academic purpose and financial reality. Which factor matters most to you?","Evergreen comparison prompt; no immigration outcome is promised.","/insights/choosing-a-study-destination"],
+["Morning","Facebook / LinkedIn","Five questions before trusting a scholarship post","Is the opportunity on the official university or funding-provider website? Is it open for your intake? Are Nigerian applicants eligible? What exactly does it cover? Is the application route clear? If any answer is missing, pause and verify before sharing documents or paying anyone.","Fraud-awareness content; verify each specific opportunity independently.","/insights/understanding-european-scholarships"],
+["Afternoon","Facebook / Instagram","English-taught does not always mean English-only living","An English-taught degree can be a good starting point, but daily life, internships, part-time work and professional registration may involve the local language. Research language expectations beyond the lecture hall and make a realistic plan to learn.","General guidance; professional requirements differ by country and occupation.","/insights/choosing-a-study-destination"],
+["Evening","Instagram / Facebook","A simple application document checklist","Start organising early: passport, academic certificates, transcripts, CV, motivation letter, references and language evidence may be relevant. The exact list depends on the programme and university, so use the official programme page as your final checklist. Track which documents need certified translations.","Illustrative checklist only; university instructions take precedence.","/insights/choosing-a-study-destination"],
+["Morning","Facebook / LinkedIn","Do not confuse eligibility with selection","Meeting a scholarship's minimum eligibility criteria does not guarantee an award. Competitive funding may consider academic performance, motivation, experience, references and the strength of the overall application. Read the selection criteria, not only the minimum requirements.","General scholarship guidance; no selection probability is claimed.","/insights/understanding-european-scholarships"]
+];
+function localDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+export async function topUpContentQueue(actor:string,source:"admin"|"cron"){
+ const db=adminDb();const lock=db.collection("contentQueueLocks").doc("daily");
+ const acquired=await db.runTransaction(async tx=>{const snap=await tx.get(lock);const expiry=snap.data()?.expiresAt as Timestamp|undefined;if(expiry&&expiry.toMillis()>Date.now())return false;tx.set(lock,{owner:source,expiresAt:Timestamp.fromMillis(Date.now()+90000),updatedAt:Timestamp.now()});return true;});
+ if(!acquired)return {created:0,queued:0,locked:true};
+ try{
+  const now=new Date();const future=await db.collection("content").where("scheduledAt",">=",now.toISOString()).get();
+  const existing=future.docs.filter(d=>["draft","approved"].includes(String(d.data().status)));
+  const queued=existing.length;const missing=Math.max(0,21-queued);
+  if(!missing)return {created:0,queued,locked:false};
+  const batchKey=localDate();const [year,month,day]=batchKey.split("-").map(Number);const batch=db.batch();
+  for(let i=0;i<missing;i++){const index=queued+i;const item=items[index%items.length];const dayOffset=Math.floor(index/3);const slot=index%3;const scheduled=new Date(Date.UTC(year,month-1,day+dayOffset,[7,12,17][slot]));const ref=db.collection("content").doc();batch.set(ref,{title:item[2],slot:item[0],platform:item[1],body:item[3],sourceNote:item[4],destinationPath:item[5],type:"social",status:"draft",batchKey,scheduledAt:scheduled.toISOString(),timezone:"Africa/Lagos",createdAt:FieldValue.serverTimestamp(),createdBy:actor,reviewRequired:true,sourceStatus:"evergreen-no-current-claim"});}
+  batch.set(db.collection("contentBatches").doc(batchKey),{batchKey,createdBy:actor,updatedAt:FieldValue.serverTimestamp(),lastTopUpCount:missing,status:"draft",source},{merge:true});
+  await batch.commit();
+  await db.collection("auditLogs").add({actor,action:"content.queue.topped_up",batchKey,count:missing,source,createdAt:FieldValue.serverTimestamp()});
+  return {created:missing,queued:queued+missing,locked:false};
+ }finally{await lock.delete().catch(()=>undefined);}
+}
