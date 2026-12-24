@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect, react/no-unescaped-entities, @next/next/no-html-link-for-pages -- intentional initial data fetch and static homepage copy. */
+/* eslint-disable @next/next/no-html-link-for-pages, react/no-unescaped-entities -- in-page anchors and static homepage copy. */
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Compass, FileCheck2, Globe2, GraduationCap, Mail, ShieldCheck, Sparkles } from "lucide-react";
 const services = [

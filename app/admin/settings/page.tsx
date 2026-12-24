@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect, react/no-unescaped-entities, @next/next/no-html-link-for-pages -- intentional initial data fetch and static homepage copy. */
+/* eslint-disable react-hooks/set-state-in-effect -- initial data is fetched on mount and state updates occur after the request resolves. */
 "use client";
 import { useEffect,useState } from "react";
 import Link from "next/link";

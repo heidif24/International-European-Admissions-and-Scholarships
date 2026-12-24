@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect, react/no-unescaped-entities, @next/next/no-html-link-for-pages -- intentional initial data fetch and static homepage copy. */
+/* eslint-disable react/no-unescaped-entities -- natural apostrophes in public copy. */
 "use client";
 import { FormEvent,useState } from "react";
 import Link from "next/link";
