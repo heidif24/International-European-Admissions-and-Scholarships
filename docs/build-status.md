@@ -11,7 +11,14 @@
 - Public enquiry intake with consent separation, honeypot, HMAC IP rate limiting and optional Resend transactional email.
 - Paystack NGN checkout, raw-body HMAC webhook verification, independent transaction verification and idempotent payment/case activation.
 
-## Security and build validation
+## Security, build and browser validation
+- Restored the responsive global stylesheet after identifying that the earlier global CSS contained only minimal admin rules.
+- Repaired malformed Firebase Storage rules and added firebase.json so both Firestore and Storage rules can be deployed from the repository.
+- Fixed enquiry form consent serialization (Boolean rather than a string), added malformed-JSON handling and improved proxy-aware IP rate limiting.
+- Applicant/admin profiles are persisted on sign-in so the dashboard applicant count has a Firestore source.
+- Visual browser QA completed on the public routes at 1440, 1024, 768, 390 and 320 px: 25 route/viewport combinations, zero horizontal document overflow and zero browser console errors. Desktop and mobile screenshots were reviewed; hero headline wrapping was refined.
+- Public route smoke checks: homepage, contact, sign-in, insights index and all three starter article routes returned 200. Protected /admin and /portal redirected to /sign-in. Unauthenticated admin API and cron requests returned 401 as expected.
+- Enquiry form was submitted with valid test data; request passed client-side and schema validation and reached the expected Firebase-not-configured failure (503). No test enquiry was persisted.
 - Next.js 16.5.3, Firebase 13.5.1, Firebase Admin 14.7.0 and Node 24 LTS.
 - Firebase Admin's jwks-rsa dependency is pinned to 3.2.0 to avoid a CommonJS/ESM runtime loading failure; this override was tested in the production build.
 - ESLint and Next.js production build pass in an isolated build environment.
