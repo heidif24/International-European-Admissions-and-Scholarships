@@ -12,6 +12,7 @@ service cloud.firestore {
   }
   match /cases/{id}{allow read:if isAdmin()||(signedIn()&&resource.data.applicantId==request.auth.uid);allow write:if isAdmin();}
   match /content/{id}{allow read:if resource.data.status=='published'||isAdmin();allow write:if isAdmin();}
+  match /articles/{id}{allow read:if resource.data.status=='published'||isAdmin();allow write:if isAdmin();}
   match /leads/{id}{allow read,write:if isAdmin();}
   match /payments/{id}{allow read:if isAdmin()||(signedIn()&&resource.data.applicantId==request.auth.uid);allow write:if false;}
   match /auditLogs/{id}{allow read:if isAdmin();allow write:if false;}
