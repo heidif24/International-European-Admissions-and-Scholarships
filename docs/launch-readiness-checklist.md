@@ -1,6 +1,9 @@
 # Launch readiness checklist
 
 ## Public website
+- [x] Responsive layout and typography system across public, applicant and admin surfaces.
+- [x] Browser layout scan at 1440, 1024, 768, 390 and 320 px across homepage, contact, sign-in, insights and article pages: 25 checks, no horizontal document overflow or browser console errors.
+- [ ] Authenticated admin/applicant visual and workflow smoke test after Firebase is configured.
 - [x] Homepage and public insights journal.
 - [x] Public enquiry form with required response consent.
 - [x] Enquiry spam honeypot and per-IP daily rate limiting.
