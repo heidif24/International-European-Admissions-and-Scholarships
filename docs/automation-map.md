@@ -1,33 +1,38 @@
 # Automation map
 
-## Operating principle
-Automate repeatable administration; keep judgement, advice and applicant-specific decisions with a human adviser. Every automated message must be accurate, traceable and easy to correct.
+This is the lifecycle summary. The detailed triggers, preconditions, retries, audit events and recovery paths are specified in [automation-specification.md](./automation-specification.md).
 
 ## Applicant lifecycle
-1. Lead capture: create a lead from the enquiry form; validate contact details; record consent, source and timestamp.
-2. Acknowledgement: send confirmation, response expectations and service-boundary notice.
-3. Triage: organise by study level, destination, intake, budget and requested support. Flag missing information for human review; do not automatically decide eligibility.
-4. Consultation: offer adviser-approved slots; send confirmation and reminders.
-5. Service proposal: show scope, fee, exclusions and terms; require acceptance before payment.
-6. Payment: activate work only after a signed, server-verified payment webhook. Never trust a browser redirect as proof.
-7. Case creation: create a case ID, assign an adviser, create tasks and send onboarding instructions.
-8. Document checklist: generate from an adviser-maintained destination/programme template; include official source and last-checked date.
-9. Progress: applicant and adviser update task states; log who changed what and when.
-10. Deadlines: send configurable reminders; overdue tasks create internal follow-up work.
-11. Milestones: record university, programme, intake, official application link, submission date and applicant-provided reference.
-12. Closure: provide case summary, next steps, feedback request and retention/deletion schedule.
+1. Enquiry capture, validation, consent record, duplicate detection and acknowledgement.
+2. Lead triage, missing-information follow-up and adviser response SLA.
+3. Consultation booking, calendar event, reminders, cancellation/no-show handling and consultation notes.
+4. Service selection, transparent scope/exclusions, versioned terms acceptance and quote approval where needed.
+5. Paystack checkout initialisation on the server using the canonical service price.
+6. Server-side webhook signature validation, transaction verification, amount/currency/reference matching and idempotent payment ledger update.
+7. Case creation only after confirmed payment or an explicitly configured no-payment service.
+8. Applicant onboarding, private document checklist, task assignment and progress milestones.
+9. Official-source research with source URL, applicable intake and last-verified date.
+10. Deadline reminders, overdue escalation, applicant updates and internal follow-up tasks.
+11. Case completion, service summary, feedback and retention/deletion workflow.
 
-## Internal alerts
-New enquiry; payment received or failed; missing/unreadable document; approaching/overdue deadline; inactive applicant; stale official source; complaint/refund request; suspected fraud; privacy request.
+## Admin control centre
+Manage enquiries, cases, services, prices, terms, templates, checklists, country/institution knowledge, deadlines, appointments, staff roles, communications, payment reconciliation, refunds, disputes, reports, audit logs, failed jobs and data requests without editing code.
 
-## Roles
-Applicant: own profile, case and files. Adviser: assigned cases and approved templates. Administrator: team, billing, access controls and audit records. System accounts: narrow permissions only.
+## Automation controls
+Every workflow must expose enabled/paused status, last run, next run where scheduled, run history, retries, failure reason, alerting and manual recovery. Support a global pause for outbound email, payment activation and scheduled jobs.
 
-## Audit events
-Lead created; consent recorded/withdrawn; terms accepted; payment state changed; file uploaded/downloaded/deleted; case assigned; checklist edited; deadline changed; email sent; adviser note created; access changed; data export/deletion requested.
+## Human review gates
+Academic eligibility, admission likelihood, scholarship likelihood, visa/immigration questions, conflicting official information, unusual applicant circumstances, complaints, refunds, payment mismatches, suspected fraud and privacy incidents require human review.
 
-## Planned integrations
-Firebase Authentication + Firestore for identity and case data; Firebase Storage for private files; transactional email provider to be selected; Nigeria-friendly payment gateway to be selected after currency and settlement review; calendar integration after adviser availability is defined; WhatsApp business integration only with explicit opt-in.
+## Security and safeguards
+- Applicants see only their own cases, files and applicant-visible messages.
+- Staff access is role- and assignment-scoped; admin actions are audited.
+- Paystack secrets remain server-side; browser callbacks never prove payment.
+- No card credentials, passwords or one-time codes are collected.
+- No fabricated eligibility scores, admission predictions or scholarship/visa guarantees.
+- No unverified deadlines or stale country guidance presented as current.
+- Every automation has idempotency, bounded retries, error logging and manual recovery.
+- Consent for marketing and optional WhatsApp messages is explicit and revocable.
 
-## Safeguards
-No fabricated eligibility scores, admission likelihoods or scholarship probabilities. No automated visa predictions. No unverified deadlines. No activation from client-side payment success. No automatic case rejection. Every automated message identifies the consultancy and provides a route to a human adviser.
+## Current implementation status
+The workflow specifications are documented; Firebase, Paystack, email, scheduled jobs and the applicant/admin portals are not yet connected. Do not collect real applicant documents or accept live payments until the launch checklist passes.

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function PaymentReturn(){return <main className="auth-page"><section className="auth-card"><div className="eyebrow"><span/> PAYMENT UPDATE</div><h1>We are checking your payment.</h1><p>Returning from checkout does not itself confirm payment. We verify every transaction with Paystack before activating a service. Please return to your workspace for the confirmed status or contact support if it remains pending.</p><Link className="button button-dark" href="/portal">Go to your workspace</Link></section></main>}

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Unauthorised(){return <main className="auth-page"><section className="auth-card"><div className="eyebrow"><span/> ACCESS RESTRICTED</div><h1>This area is not available to your account.</h1><p>Sign in with the correct account or return to your applicant workspace.</p><Link className="button button-dark" href="/portal">Open applicant workspace</Link><Link className="auth-home" href="/">Back to homepage</Link></section></main>}
